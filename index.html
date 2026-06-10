@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Playable_1006_1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: calc(100vw * 16 / 9);
+            max-height: 100vh;
+            max-width: calc(100vh * 9 / 16);
+            overflow: hidden;
+            background: #1a1a1a;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out, transform 1.5s ease-out, filter 1s ease-in-out;
+            transform: scale(1.1);
+        }
+
+        div.scene {
+            background-size: cover;
+            background-position: center;
+        }
+
+        video.scene {
+            object-fit: cover;
+        }
+
+        .scene.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #text-container {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .text-img {
+            display: none;
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
+        }
+
+        .text-img.show {
+            display: block;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        #ui-container {
+            position: absolute;
+            bottom: 22%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.1s active;
+        }
+
+        .btn img {
+            width: 220px;
+            display: block;
+        }
+
+        .hidden { display: none !important; }
+
+        .pulse {
+            animation: pulseEffect 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseEffect {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.08); filter: brightness(1.2) drop-shadow(0 0 10px rgba(255,215,0,0.4)); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .fade-in {
+            animation: fadeInBtn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeInBtn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- СЦЕНИ: Блюр прибрано з scene-1 -->
+        <div id="scenes-container">
+            <div class="scene active" id="scene-1" style="background-image: url('assets/bg1.webp');"></div>
+            <video class="scene" id="scene-2" src="assets/bg2.webm" playsinline muted></video>
+            <video class="scene" id="scene-3" src="assets/bg3.webm" playsinline muted></video>
+            <video class="scene" id="scene-4" src="assets/bg4.webm" playsinline muted></video>
+            <div class="scene" id="scene-5" style="background-image: url('assets/bg5.webp');"></div>
+        </div>
+
+        <!-- ТЕКСТИ: Видалено text-1 -->
+        <div id="text-container">
+            <img src="assets/text2.webp" class="text-img" id="text-2">
+            <img src="assets/text3.webp" class="text-img" id="text-3">
+            <img src="assets/text4.webp" class="text-img" id="text-4">
+        </div>
+
+        <!-- КНОПКИ -->
+        <div id="ui-container">
+            <button id="btn-1" class="btn pulse">
+                <img src="assets/yellow_button.webp" alt="Старт">
+            </button>
+            <button id="btn-2" class="btn hidden">
+                <img src="assets/button_scene2.webp" alt="Далі">
+            </button>
+            <button id="btn-3" class="btn hidden">
+                <img src="assets/button_scene3.webp" alt="Далі">
+            </button>
+            <button id="btn-4" class="btn hidden">
+                <img src="assets/button_scene4.webp" alt="Далі">
+            </button>
+            <button id="btn-5" class="btn hidden">
+                <img src="assets/final_button.webp" alt="До коміксу">
+            </button>
+        </div>
+    </div>
+
+    <!-- АУДІО -->
+    <audio id="bg-music" loop src="assets/music.mp3"></audio>
+    <audio id="voice-2" src="assets/voice2.mp3"></audio>
+    <audio id="voice-3" src="assets/voice3.mp3"></audio>
+    <audio id="voice-4" src="assets/voice4.mp3"></audio>
+
+    <script>
+        const scenes = document.querySelectorAll('.scene');
+        
+        const texts = [
+            null,
+            document.getElementById('text-2'),
+            document.getElementById('text-3'),
+            document.getElementById('text-4'),
+            document.getElementById('text-5')
+        ];
+
+        const buttons = [
+            document.getElementById('btn-1'),
+            document.getElementById('btn-2'),
+            document.getElementById('btn-3'),
+            document.getElementById('btn-4'),
+            document.getElementById('btn-5')
+        ];
+        const bgMusic = document.getElementById('bg-music');
+
+        let isTransitioning = false;
+
+        function updateScene(index) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            texts.forEach(t => { if(t) t.classList.remove('show'); });
+            buttons.forEach(b => b.classList.add('hidden'));
+
+            scenes.forEach(s => {
+                s.classList.remove('active');
+                if (s.tagName === 'VIDEO') {
+                    s.pause();
+                    s.currentTime = 0;
+                }
+            });
+            
+            scenes[index].classList.add('active');
+
+            if (scenes[index].tagName === 'VIDEO') {
+                scenes[index].play().catch(e => console.log("Video play prevented"));
+            }
+
+            setTimeout(() => {
+                if (texts[index]) texts[index].classList.add('show');
+                
+                for(let i=2; i<=5; i++) {
+                    const v = document.getElementById(`voice-${i}`);
+                    if (v) {
+                        v.pause();
+                        v.currentTime = 0;
+                    }
+                }
+
+                const voice = document.getElementById(`voice-${index + 1}`);
+                if (voice) {
+                    voice.play().catch(e => console.log("Audio play prevented"));
+                }
+
+                buttons[index].classList.remove('hidden');
+                buttons[index].classList.add('fade-in', 'pulse');
+
+                isTransitioning = false;
+            }, 500);
+        }
+
+        buttons.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                if (isTransitioning) return;
+
+                if (idx === 0) {
+                    bgMusic.volume = 0.2;
+                    bgMusic.play().catch(err => {});
+                    updateScene(1); 
+                } else if (idx < 4) {
+                    updateScene(idx + 1);
+                } else if (idx === 4) {
+                    window.location.href = "https://honeytoon.com/comic-video/spring-break-with-stepsister?n=1";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
